@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StreamSphere — OTT Streaming & Entitlements Platform</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Toast notification -->
+  <div id="toast" class="toast"></div>
+
+  <!-- AUTH SCREEN -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-backdrop"></div>
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-logo">SS</div>
+        <div>
+          <h1>StreamSphere</h1>
+          <p>Next-Gen OTT Streaming, Entitlements & Analytics</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="tabLogin" class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+        <button id="tabRegister" class="auth-tab" onclick="switchAuthTab('register')">Create Account</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" class="auth-form" onsubmit="handleLogin(event)">
+        <div class="field">
+          <label>Email Address</label>
+          <input type="email" id="loginEmail" placeholder="viewer@streamsphere.local" required />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="Enter your password" required />
+        </div>
+        <button type="submit" class="btn-primary full">Sign In to StreamSphere</button>
+        <div class="demo-creds">
+          <span>Quick Demo:</span>
+          <button type="button" class="chip-btn" onclick="fillDemo('viewer')">Viewer (Premium)</button>
+          <button type="button" class="chip-btn" onclick="fillDemo('admin')">Admin</button>
+        </div>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" class="auth-form hidden" onsubmit="handleRegister(event)">
+        <div class="field">
+          <label>Full Name</label>
+          <input type="text" id="regName" placeholder="e.g. Ayush Kumar" required />
+        </div>
+        <div class="field">
+          <label>Email Address</label>
+          <input type="email" id="regEmail" placeholder="you@example.com" required />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="regPassword" placeholder="Minimum 6 characters" minlength="6" required />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Account Role</label>
+            <select id="regRole">
+              <option value="viewer">Viewer</option>
+              <option value="editor">Content Editor</option>
+              <option value="ops">Media Ops</option>
+              <option value="support">Support</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Starting Plan</label>
+            <select id="regPlan">
+              <option value="free">Free (₹0)</option>
+              <option value="standard">Standard (₹299)</option>
+              <option value="premium" selected>Premium (₹599)</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary full">Create Free Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="appShell" class="app-shell hidden">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo small">SS</div>
+        <span class="brand-text">StreamSphere</span>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="dashboard" onclick="navigate('dashboard')">🏠 Dashboard</button>
+        <button class="nav-item" data-view="catalog" onclick="navigate('catalog')">🎬 Catalog & Search</button>
+        <button class="nav-item" data-view="playlists" onclick="navigate('playlists')">📚 Playlists</button>
+        <button class="nav-item" data-view="subscriptions" onclick="navigate('subscriptions')">💳 Subscriptions</button>
+        <button class="nav-item" data-view="studio" onclick="navigate('studio')">⚙️ Studio & Jobs</button>
+        <button class="nav-item" data-view="devices" onclick="navigate('devices')">📱 Devices & Security</button>
+        <button class="nav-item" data-view="logs" onclick="navigate('logs')">🛡️ Audit Logs</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div id="userAvatar" class="avatar">U</div>
+          <div class="user-meta">
+            <div id="userName" class="user-name">User</div>
+            <div id="userBadge" class="user-role">VIEWER</div>
+          </div>
+        </div>
+        <button class="btn-logout" onclick="handleLogout()">Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h2 id="pageTitle">Dashboard Overview</h2>
+          <p id="pageSubtitle" class="subtitle">Real-time OTT catalog, playback entitlements & analytics</p>
+        </div>
+        <div class="topbar-actions">
+          <span id="planPill" class="plan-pill">PREMIUM</span>
+          <button class="btn-secondary" onclick="navigate('studio')">+ Upload Title</button>
+          <button class="btn-primary" onclick="navigate('catalog')">Browse Videos</button>
+        </div>
+      </header>
+
+      <!-- Views -->
+      <section id="view-dashboard" class="view active"></section>
+      <section id="view-catalog" class="view"></section>
+      <section id="view-playlists" class="view"></section>
+      <section id="view-subscriptions" class="view"></section>
+      <section id="view-studio" class="view"></section>
+      <section id="view-devices" class="view"></section>
+      <section id="view-logs" class="view"></section>
+    </main>
+  </div>
+
+  <!-- Video Player Modal -->
+  <div id="playerModal" class="modal hidden">
+    <div class="modal-card player-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="playerTitle">Video Title</h3>
+          <p id="playerMeta" class="subtitle">Signed playback active</p>
+        </div>
+        <button class="icon-close" onclick="closePlayer()">✕</button>
+      </div>
+      <div class="video-wrap">
+        <video id="videoEl" controls playsinline></video>
+      </div>
+      <div class="player-controls-bar">
+        <div class="token-status">
+          <span class="dot live"></span>
+          <span id="playerTokenInfo">Short-lived HMAC playback token verified</span>
+        </div>
+        <div class="player-btns">
+          <button class="btn-secondary small" onclick="verifyCurrentToken()">Verify Replay Token</button>
+          <button class="btn-secondary small" onclick="syncProgressNow()">Save Progress</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
